@@ -16,9 +16,10 @@ function createInitialState() {
   return {
     node: 'start',
     atkCount: 0,
-    lastAtkTag: null, // 記錄上一次主動攻擊的標籤：'swift' (疾風技)、'gale' (烈風技) 或 null
-    usedSkills: [],   // 記錄本回合已發動過的技能 ID
-    skillLabels: {}   // 記錄技能 ID 對應的中文顯示名稱
+    lastAtkTag: null,   // 單選/互斥標籤（例如劍聖：'swift' / 'gale'）
+    lastAtkTags: [],    // 複選標籤陣列（例如弓之女神：['thunder', 'precision']）
+    usedSkills: [],     // 記錄本回合已發動過的技能 ID
+    skillLabels: {}     // 記錄技能 ID 對應的中文顯示名稱
   };
 }
 
@@ -49,7 +50,9 @@ charSelect.addEventListener('change', (e) => {
 
 function render() {
   const current = activeFlow[state.node];
-  document.getElementById('title').textContent = current.title;
+  // 支援動態 title 函式
+  document.getElementById('title').textContent =
+    typeof current.title === 'function' ? current.title(state) : current.title;
   document.getElementById('desc').textContent =
     typeof current.desc === 'function' ? current.desc(state) : current.desc;
   document.getElementById('atk-count').textContent = `本回合主動攻擊次數：${state.atkCount}`;
@@ -72,8 +75,9 @@ function render() {
     // 檢查此技能本回合是否已使用過
     const isAlreadyUsed = opt.oncePerTurn && state.usedSkills.includes(opt.useSkill);
 
-    // 用來記錄這顆按鈕旁邊互斥勾選框的狀態
+    // 記錄這顆按鈕下方勾選框的狀態
     let selectedTag = null;
+    let selectedTags = [];
 
     if (isAlreadyUsed) {
       btn.textContent = `${opt.label}（本回合已使用）`;
@@ -83,14 +87,13 @@ function render() {
       row.appendChild(btn);
     } else {
       btn.textContent = opt.label;
-      btn.onclick = () => choose(opt, selectedTag);
+      btn.onclick = () => choose(opt, selectedTag, selectedTags);
       row.appendChild(btn);
 
-      // 若選項設定了互斥標籤（例如疾風技 / 烈風技），在按鈕下方渲染勾選框
+      // 1. 互斥勾選框（例如劍聖：疾風技 / 烈風技）
       if (opt.exclusiveTags && opt.exclusiveTags.length > 0) {
         const tagBox = document.createElement('div');
         tagBox.className = 'tag-checkboxes';
-
         const checkboxes = [];
 
         opt.exclusiveTags.forEach((tag) => {
@@ -104,7 +107,6 @@ function render() {
 
           cb.addEventListener('change', () => {
             if (cb.checked) {
-              // 強制互斥：取消其他勾選框
               checkboxes.forEach((other) => {
                 if (other !== cb) other.checked = false;
               });
@@ -116,7 +118,37 @@ function render() {
 
           const text = document.createElement('span');
           text.textContent = tag.label;
+          label.appendChild(cb);
+          label.appendChild(text);
+          tagBox.appendChild(label);
+        });
 
+        row.appendChild(tagBox);
+      }
+
+      // 2. 可複選勾選框（例如弓之女神：閃電箭 / 精準射擊）
+      if (opt.multiTags && opt.multiTags.length > 0) {
+        const tagBox = document.createElement('div');
+        tagBox.className = 'tag-checkboxes';
+
+        opt.multiTags.forEach((tag) => {
+          const label = document.createElement('label');
+          label.className = 'tag-label';
+
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.value = tag.id;
+
+          cb.addEventListener('change', () => {
+            if (cb.checked) {
+              if (!selectedTags.includes(tag.id)) selectedTags.push(tag.id);
+            } else {
+              selectedTags = selectedTags.filter((id) => id !== tag.id);
+            }
+          });
+
+          const text = document.createElement('span');
+          text.textContent = tag.label;
           label.appendChild(cb);
           label.appendChild(text);
           tagBox.appendChild(label);
@@ -147,10 +179,11 @@ function render() {
   }
 }
 
-function choose(opt, selectedTag) {
+function choose(opt, selectedTag, selectedTags = []) {
   // 深拷貝陣列與物件，確保「上一步」能正確還原
   history.push({
     ...state,
+    lastAtkTags: [...state.lastAtkTags],
     usedSkills: [...state.usedSkills],
     skillLabels: { ...state.skillLabels }
   });
@@ -163,10 +196,15 @@ function choose(opt, selectedTag) {
     nextSkillLabels[opt.useSkill] = opt.skillLabel || opt.useSkill;
   }
 
+  // 支援動態 next 函式（可依據 state、互斥 selectedTag、複選 selectedTags 決定下一頁）
+  const nextNode =
+    typeof opt.next === 'function' ? opt.next(state, selectedTag, selectedTags) : opt.next;
+
   state = {
-    node: opt.next,
+    node: nextNode,
     atkCount: state.atkCount + (opt.addAtk ? 1 : 0),
     lastAtkTag: opt.addAtk ? selectedTag : state.lastAtkTag,
+    lastAtkTags: opt.addAtk ? [...selectedTags] : state.lastAtkTags,
     usedSkills: nextUsedSkills,
     skillLabels: nextSkillLabels
   };
