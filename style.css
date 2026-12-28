@@ -1,0 +1,124 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif;
+  background: #0f172a;
+  color: #f8fafc;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  padding: 16px;
+}
+.app {
+  width: 100%;
+  max-width: 480px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+header {
+  background: #1e293b;
+  padding: 14px 16px;
+  border-radius: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 1px solid #334155;
+}
+header h1 { font-size: 1.1rem; }
+.char-select {
+  background: #38bdf8;
+  color: #0f172a;
+  font-size: 0.85rem;
+  font-weight: bold;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: none;
+  cursor: pointer;
+}
+.card {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 12px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.step-title { font-size: 1.25rem; color: #38bdf8; }
+.step-desc { line-height: 1.6; color: #cbd5e1; font-size: 0.95rem; white-space: pre-line; }
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+}
+button {
+  border: none;
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+button:active { opacity: 0.8; }
+.btn-option {
+  background: #334155;
+  color: #f8fafc;
+  text-align: left;
+  border: 1px solid #475569;
+}
+.btn-option:hover { background: #475569; }
+.controls { display: flex; gap: 10px; }
+.btn-secondary {
+  flex: 1;
+  background: #0f172a;
+  color: #cbd5e1;
+  border: 1px solid #475569;
+}
+.btn-secondary:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn-reset {
+  flex: 1;
+  background: #7f1d1d;
+  color: #fecaca;
+}
+.status-bar {
+  font-size: 0.85rem;
+  color: #94a3b8;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 4px;
+}
+.used-skills-bar {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 10px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+}
+.used-skills-title {
+  color: #94a3b8;
+  flex-shrink: 0;
+}
+.used-skills-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.skill-tag {
+  background: rgba(56, 189, 248, 0.15);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.skill-empty {
+  color: #64748b;
+  font-size: 0.8rem;
+}
