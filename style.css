@@ -52,6 +52,34 @@ header h1 { font-size: 1.1rem; }
   gap: 10px;
   margin-top: 8px;
 }
+.option-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.tag-checkboxes {
+  display: flex;
+  gap: 14px;
+  padding: 4px 8px;
+  background: #0f172a;
+  border-radius: 6px;
+  border: 1px solid #334155;
+  font-size: 0.85rem;
+  color: #cbd5e1;
+}
+.tag-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  user-select: none;
+}
+.tag-label input[type="checkbox"] {
+  accent-color: #38bdf8;
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+}
 button {
   border: none;
   border-radius: 8px;
@@ -67,28 +95,9 @@ button:active { opacity: 0.8; }
   color: #f8fafc;
   text-align: left;
   border: 1px solid #475569;
+  width: 100%;
 }
 .btn-option:hover { background: #475569; }
-.controls { display: flex; gap: 10px; }
-.btn-secondary {
-  flex: 1;
-  background: #0f172a;
-  color: #cbd5e1;
-  border: 1px solid #475569;
-}
-.btn-secondary:disabled { opacity: 0.4; cursor: not-allowed; }
-.btn-reset {
-  flex: 1;
-  background: #7f1d1d;
-  color: #fecaca;
-}
-.status-bar {
-  font-size: 0.85rem;
-  color: #94a3b8;
-  display: flex;
-  justify-content: space-between;
-  padding: 0 4px;
-}
 .used-skills-bar {
   background: #1e293b;
   border: 1px solid #334155;
@@ -121,4 +130,24 @@ button:active { opacity: 0.8; }
 .skill-empty {
   color: #64748b;
   font-size: 0.8rem;
+}
+.controls { display: flex; gap: 10px; }
+.btn-secondary {
+  flex: 1;
+  background: #0f172a;
+  color: #cbd5e1;
+  border: 1px solid #475569;
+}
+.btn-secondary:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn-reset {
+  flex: 1;
+  background: #7f1d1d;
+  color: #fecaca;
+}
+.status-bar {
+  font-size: 0.85rem;
+  color: #94a3b8;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 4px;
 }

@@ -16,8 +16,9 @@ function createInitialState() {
   return {
     node: 'start',
     atkCount: 0,
-    usedSkills: [], // 記錄本回合已發動過的技能 ID（通用於所有角色）
-    skillLabels: {} // 記錄技能 ID 對應的中文顯示名稱
+    lastAtkTag: null, // 記錄上一次主動攻擊的標籤：'swift' (疾風技)、'gale' (烈風技) 或 null
+    usedSkills: [],   // 記錄本回合已發動過的技能 ID
+    skillLabels: {}   // 記錄技能 ID 對應的中文顯示名稱
   };
 }
 
@@ -58,24 +59,74 @@ function render() {
   const optionsEl = document.getElementById('options');
   optionsEl.innerHTML = '';
 
-  current.options.forEach((opt) => {
+  // 支援動態 options（依 state 決定顯示哪些按鈕）
+  const rawOptions = typeof current.options === 'function' ? current.options(state) : current.options;
+
+  rawOptions.forEach((opt) => {
+    const row = document.createElement('div');
+    row.className = 'option-row';
+
     const btn = document.createElement('button');
     btn.className = 'btn-option';
 
     // 檢查此技能本回合是否已使用過
     const isAlreadyUsed = opt.oncePerTurn && state.usedSkills.includes(opt.useSkill);
 
+    // 用來記錄這顆按鈕旁邊互斥勾選框的狀態
+    let selectedTag = null;
+
     if (isAlreadyUsed) {
       btn.textContent = `${opt.label}（本回合已使用）`;
       btn.disabled = true;
       btn.style.opacity = '0.45';
       btn.style.cursor = 'not-allowed';
+      row.appendChild(btn);
     } else {
       btn.textContent = opt.label;
-      btn.onclick = () => choose(opt);
+      btn.onclick = () => choose(opt, selectedTag);
+      row.appendChild(btn);
+
+      // 若選項設定了互斥標籤（例如疾風技 / 烈風技），在按鈕下方渲染勾選框
+      if (opt.exclusiveTags && opt.exclusiveTags.length > 0) {
+        const tagBox = document.createElement('div');
+        tagBox.className = 'tag-checkboxes';
+
+        const checkboxes = [];
+
+        opt.exclusiveTags.forEach((tag) => {
+          const label = document.createElement('label');
+          label.className = 'tag-label';
+
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.value = tag.id;
+          checkboxes.push(cb);
+
+          cb.addEventListener('change', () => {
+            if (cb.checked) {
+              // 強制互斥：取消其他勾選框
+              checkboxes.forEach((other) => {
+                if (other !== cb) other.checked = false;
+              });
+              selectedTag = tag.id;
+            } else {
+              selectedTag = null;
+            }
+          });
+
+          const text = document.createElement('span');
+          text.textContent = tag.label;
+
+          label.appendChild(cb);
+          label.appendChild(text);
+          tagBox.appendChild(label);
+        });
+
+        row.appendChild(tagBox);
+      }
     }
 
-    optionsEl.appendChild(btn);
+    optionsEl.appendChild(row);
   });
 
   // 渲染「本回合已使用技能」標籤清單
@@ -96,7 +147,7 @@ function render() {
   }
 }
 
-function choose(opt) {
+function choose(opt, selectedTag) {
   // 深拷貝陣列與物件，確保「上一步」能正確還原
   history.push({
     ...state,
@@ -115,6 +166,7 @@ function choose(opt) {
   state = {
     node: opt.next,
     atkCount: state.atkCount + (opt.addAtk ? 1 : 0),
+    lastAtkTag: opt.addAtk ? selectedTag : state.lastAtkTag,
     usedSkills: nextUsedSkills,
     skillLabels: nextSkillLabels
   };
