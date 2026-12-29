@@ -98,6 +98,38 @@ function shouldInterceptForHitCheck(currentState, opt, targetNode) {
   return false;
 }
 
+// === 行動序位置切換（右側並排 / 按鈕下方） ===
+const logPosSelect = document.getElementById('log-position-select');
+const mainLayoutEl = document.getElementById('main-layout');
+const actionLogPanelEl = document.getElementById('action-log-panel');
+const actionLogBottomSlotEl = document.getElementById('action-log-bottom-slot');
+const LOG_POS_KEY = 'starcup_log_position';
+
+function applyLogPosition(pos) {
+  if (!actionLogPanelEl || !mainLayoutEl || !actionLogBottomSlotEl) return;
+  if (pos === 'bottom') {
+    actionLogPanelEl.style.flex = 'none';
+    actionLogPanelEl.style.width = '100%';
+    actionLogBottomSlotEl.appendChild(actionLogPanelEl);
+  } else {
+    actionLogPanelEl.style.flex = '0 0 210px';
+    actionLogPanelEl.style.width = '';
+    mainLayoutEl.appendChild(actionLogPanelEl);
+  }
+}
+
+if (logPosSelect) {
+  const savedPos = localStorage.getItem(LOG_POS_KEY) || 'right';
+  logPosSelect.value = savedPos;
+  applyLogPosition(savedPos);
+
+  logPosSelect.addEventListener('change', (e) => {
+    const pos = e.target.value;
+    localStorage.setItem(LOG_POS_KEY, pos);
+    applyLogPosition(pos);
+  });
+}
+
 // 初始化角色下拉選單
 const charSelect = document.getElementById('char-select');
 CHARACTERS.forEach((char) => {
@@ -471,12 +503,10 @@ function choose(opt, selectedTag, selectedTags = []) {
   // 5. 角色自帶命中判斷頁（例如弓之女神或未來狂戰士）
   else if (isHitOption && nextBuffs.powerBlessing && !opt.isResponse) {
     if (isExitFromHitResponses(targetNode)) {
-      // 沒有其他角色命中響應了，直接問威力賜福
       nextNode = 'buff_power_blessing';
       nextPowerBlessingNext = targetNode;
       nextPendingHitPower = false;
     } else {
-      // 還有角色自己的命中響應（例如狂戰士的【撕裂】），先放行並排隊威力賜福
       nextPendingHitPower = true;
     }
   }

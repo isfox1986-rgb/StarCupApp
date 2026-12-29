@@ -1,4 +1,4 @@
-const CACHE_NAME = 'starcup-helper-v2';
+const CACHE_NAME = 'starcup-helper-v3';
 
 // 安裝時立刻啟用新的 Service Worker
 self.addEventListener('install', (event) => {
@@ -17,7 +17,7 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// 網路優先（Network-First），失敗才用快取
+// 網路優先（Network-First + no-cache），失敗才用快取
 self.addEventListener('fetch', (event) => {
   // 只處理 GET 請求與同源檔案（避免干擾瀏覽器擴充功能或其他外部請求）
   if (event.request.method !== 'GET' || !event.request.url.startsWith(self.location.origin)) {
@@ -25,7 +25,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, { cache: 'no-cache' })
       .then((networkResponse) => {
         // 網路抓成功了，順手複製一份存進快取
         if (networkResponse && networkResponse.status === 200) {

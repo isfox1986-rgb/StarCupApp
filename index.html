@@ -20,28 +20,38 @@
       <span id="step-count">步驟：1</span>
     </div>
 
-    <!-- 跨角色共用增益開關（預設關閉，不影響一般角色流程） -->
-    <div class="buff-bar" style="display:flex;align-items:center;gap:12px;margin:8px 0;padding:8px 12px;background:#0f172a;border-radius:8px;font-size:14px;">
-      <span style="color:#94a3b8;">場上增益：</span>
-      <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
-        <input type="checkbox" id="buff-power-blessing">
-        <span>威力賜福</span>
-      </label>
-      <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
-        <input type="checkbox" id="buff-swift-blessing">
-        <span>迅捷賜福</span>
+    <!-- 跨角色共用增益開關 + 行動序位置切換 -->
+    <div class="buff-bar" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:8px 0;padding:8px 12px;background:#0f172a;border-radius:8px;font-size:14px;">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <span style="color:#94a3b8;">場上增益：</span>
+        <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+          <input type="checkbox" id="buff-power-blessing">
+          <span>威力賜福</span>
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+          <input type="checkbox" id="buff-swift-blessing">
+          <span>迅捷賜福</span>
+        </label>
+      </div>
+
+      <label style="display:inline-flex;align-items:center;gap:6px;color:#94a3b8;font-size:13px;cursor:pointer;">
+        <span>行動序：</span>
+        <select id="log-position-select" aria-label="行動序位置" style="background:#1e293b;color:#e2e8f0;border:1px solid #334155;border-radius:6px;padding:3px 6px;font-size:13px;">
+          <option value="right">右側並排</option>
+          <option value="bottom">按鈕下方</option>
+        </select>
       </label>
     </div>
 
     <!-- 主內容與右側「這回合行動序」固定左右並排 -->
-    <div class="main-layout" style="display:flex;flex-wrap:nowrap;gap:12px;align-items:flex-start;">
+    <div id="main-layout" class="main-layout" style="display:flex;flex-wrap:nowrap;gap:12px;align-items:flex-start;">
       <main class="card" style="flex:1 1 auto;min-width:0;margin:0;">
         <div class="step-title" id="title"></div>
         <div class="step-desc" id="desc"></div>
         <div class="options" id="options"></div>
       </main>
 
-      <aside class="action-log-panel" style="flex:0 0 210px;background:#0f172a;border:1px solid #334155;border-radius:10px;padding:12px;box-sizing:border-box;">
+      <aside id="action-log-panel" class="action-log-panel" style="flex:0 0 210px;background:#0f172a;border:1px solid #334155;border-radius:10px;padding:12px;box-sizing:border-box;">
         <div style="font-size:14px;font-weight:bold;color:#e2e8f0;margin-bottom:8px;border-bottom:1px solid #334155;padding-bottom:6px;">
           這回合行動序
         </div>
@@ -58,6 +68,9 @@
       <button class="btn-secondary" id="undo-btn">← 上一步</button>
       <button class="btn-reset" id="reset-btn">重新開始回合</button>
     </div>
+
+    <!-- 當切換為「按鈕下方」時，行動序面板會自動搬移到這個容器 -->
+    <div id="action-log-bottom-slot" style="margin-top:12px;"></div>
   </div>
 
   <!-- 使用 type="module" 啟用原生 ES Module 拆檔 -->
