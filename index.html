@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#1e293b">
 </head>
 <body>
-  <div class="app">
+  <div class="app" style="max-width:860px;margin:0 auto;">
     <header>
       <h1>星杯規則助手</h1>
       <select id="char-select" class="char-select" aria-label="選擇角色"></select>
@@ -20,11 +20,34 @@
       <span id="step-count">步驟：1</span>
     </div>
 
-    <main class="card">
-      <div class="step-title" id="title"></div>
-      <div class="step-desc" id="desc"></div>
-      <div class="options" id="options"></div>
-    </main>
+    <!-- 跨角色共用增益開關（預設關閉，不影響一般角色流程） -->
+    <div class="buff-bar" style="display:flex;align-items:center;gap:12px;margin:8px 0;padding:8px 12px;background:#0f172a;border-radius:8px;font-size:14px;">
+      <span style="color:#94a3b8;">場上增益：</span>
+      <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+        <input type="checkbox" id="buff-power-blessing">
+        <span>威力賜福</span>
+      </label>
+      <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+        <input type="checkbox" id="buff-swift-blessing">
+        <span>迅捷賜福</span>
+      </label>
+    </div>
+
+    <!-- 主內容與右側「這回合行動序」固定左右並排 -->
+    <div class="main-layout" style="display:flex;flex-wrap:nowrap;gap:12px;align-items:flex-start;">
+      <main class="card" style="flex:1 1 auto;min-width:0;margin:0;">
+        <div class="step-title" id="title"></div>
+        <div class="step-desc" id="desc"></div>
+        <div class="options" id="options"></div>
+      </main>
+
+      <aside class="action-log-panel" style="flex:0 0 210px;background:#0f172a;border:1px solid #334155;border-radius:10px;padding:12px;box-sizing:border-box;">
+        <div style="font-size:14px;font-weight:bold;color:#e2e8f0;margin-bottom:8px;border-bottom:1px solid #334155;padding-bottom:6px;">
+          這回合行動序
+        </div>
+        <ol id="action-log-list" style="margin:0;padding-left:20px;font-size:13px;color:#cbd5e1;line-height:1.6;"></ol>
+      </aside>
+    </div>
 
     <div class="used-skills-bar">
       <span class="used-skills-title">本回合已使用技能：</span>

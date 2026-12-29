@@ -48,7 +48,8 @@ export default {
       desc: '對目標造成 2 點法術傷害。\n結算完成後，結束行動階段。',
       options: [
         {
-          label: '結算完成 → 結束行動階段',
+          label: '繼續',
+          skillLabel: '閃光陷阱',
           next: 'end'
         }
       ]
@@ -60,6 +61,7 @@ export default {
       options: [
         {
           label: '繼續',
+          skillLabel: '狙擊',
           next: 'snipe_after'
         }
       ]
@@ -89,6 +91,7 @@ export default {
       options: [
         {
           label: '繼續',
+          skillLabel: '閃電箭',
           next: 'attack_settle'
         }
       ]
@@ -102,6 +105,7 @@ export default {
       options: [
         {
           label: '繼續',
+          skillLabel: '精準射擊',
           next: 'end'
         }
       ]
@@ -114,7 +118,7 @@ export default {
       },
       options: [
         {
-          label: '1. 攻擊命中 → 結束行動階段',
+          label: '1. 攻擊命中',
           next: 'end'
         },
         {
@@ -133,7 +137,7 @@ export default {
           next: 'end'
         },
         {
-          label: '2. 不發動 → 結束行動階段',
+          label: '2. 不發動',
           next: 'end'
         }
       ]

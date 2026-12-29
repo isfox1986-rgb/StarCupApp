@@ -91,6 +91,50 @@ export const COMMON_FLOW = {
       { label: '不攻擊，結束行動階段', next: 'end' }
     ]
   },
+  // === 跨角色共用增益節點（祈禱師：威力賜福 / 迅捷賜福） ===
+  buff_power_hit_check: {
+    title: '攻擊是否命中？（威力賜福）',
+    desc: (state) => `這是本回合第 ${state.atkCount} 次主動攻擊。因場上有【威力賜福】，請先確認本次攻擊是否命中：`,
+    options: [
+      {
+        label: '1. 攻擊命中 → 確認【威力賜福】',
+        next: 'buff_power_blessing',
+        isResponse: true
+      },
+      {
+        label: '2. 攻擊未命中',
+        next: 'attack_settle',
+        isResponse: true
+      }
+    ]
+  },
+  buff_power_blessing: {
+    title: '【威力賜福】攻擊命中響應',
+    desc: '本次攻擊已命中，是否發動【威力賜福】？（本次傷害 +2）',
+    options: [
+      {
+        label: '1. 發動【威力賜福】（傷害 +2，移除勾選）',
+        next: 'end',
+        removeBuff: 'powerBlessing',
+        isResponse: true,
+        oncePerTurn: true,
+        useSkill: 'buff_power_blessing',
+        skillLabel: '威力賜福'
+      },
+      {
+        label: '2. 不發動，繼續',
+        next: 'end',
+        isResponse: true
+      }
+    ]
+  },
+  buff_swift_blessing: {
+    title: '【迅捷賜福】結算',
+    desc: '獲得一次額外主動攻擊（不能接法術）。',
+    options: [
+      { label: '確認（移除迅捷賜福並執行主動攻擊）', next: 'attack_settle', addAtk: true, removeBuff: 'swiftBlessing' }
+    ]
+  },
   end: {
     title: '回合結束階段',
     desc: '檢查手牌是否超過上限，完成棄牌後將回合交給下一位玩家。',

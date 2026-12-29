@@ -56,6 +56,7 @@ export default {
       options: [
         {
           label: '繼續',
+          skillLabel: '烈風技',
           // 如果這次烈風技剛好是第 3 次攻擊，接著進入聖劍頁面
           next: (state) => (state.atkCount === 3 ? 'holy_sword' : 'attack_settle')
         }
@@ -69,7 +70,7 @@ export default {
       },
       options: [
         {
-          label: '繼續',
+          label: '棄置 X 張牌，再抽 X 張牌',
           next: 'attack_settle',
           useSkill: 'holy_sword',
           skillLabel: '聖劍'
